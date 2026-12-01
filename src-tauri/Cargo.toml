@@ -1,6 +1,6 @@
 [package]
 name = "steelwire"
-version = "1.0.0"
+version = "1.0.1"
 description = "Steelwire - free, local-first cybersecurity news and CVE lookups"
 edition = "2021"
 license = "Apache-2.0"
