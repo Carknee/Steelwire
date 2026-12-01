@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 160 160">
+<defs><radialGradient id="favi-glass" cx="0.45" cy="0.4" r="0.8"><stop offset="0" style="stop-color:#26323F"/><stop offset="0.6" style="stop-color:#121922"/><stop offset="1" style="stop-color:#07090D"/></radialGradient>
+<linearGradient id="favi-ring" gradientUnits="userSpaceOnUse" x1="0" y1="54" x2="0" y2="110"><stop offset="0" stop-color="#E9EDF1"/><stop offset="0.55" stop-color="#8A95A3"/><stop offset="1" stop-color="#BCC4CE"/></linearGradient>
+<linearGradient id="favi-slit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:#C2D2DB" stop-opacity="0"/><stop offset="0.5" stop-color="#EEF2F5"/><stop offset="1" style="stop-color:#C2D2DB" stop-opacity="0"/></linearGradient>
+<radialGradient id="favi-halo"><stop offset="0" style="stop-color:#7C9BB1" stop-opacity="0.22"/><stop offset="1" style="stop-color:#7C9BB1" stop-opacity="0"/></radialGradient>
+<linearGradient id="favi-shadow" gradientUnits="userSpaceOnUse" x1="0" y1="61.8" x2="0" y2="81.8"><stop offset="0" stop-color="#000000" stop-opacity="0.75"/><stop offset="1" stop-color="#000000" stop-opacity="0"/></linearGradient>
+<clipPath id="favi-open"><path d="M6 94C52 67.8 108 61.8 140 67.1L136 86.9C102 111.2 44 112.2 6 94Z"/></clipPath><clipPath id="favi-disc"><circle cx="84" cy="82" r="28"/></clipPath></defs>
+<g class="mark-iris-body" clip-path="url(#favi-open)"><g class="mark-iris-ball"><circle cx="84" cy="82" r="42" fill="url(#favi-halo)"/>
+<circle cx="84" cy="82" r="28" fill="url(#favi-glass)"/><g clip-path="url(#favi-disc)"><g class="mark-iris-grid" fill="none" style="stroke:#C2D2DB" stroke-width="2.3"><path class="mark-meridians" d="M84 54A14 28 0 0 0 84 110M84 54A14 28 0 0 1 84 110" stroke-opacity="0.45"/><g stroke-opacity="0.4" stroke-width="0.8"></g>
+<line x1="56" y1="82" x2="112" y2="82" stroke-opacity="0.75"/></g>
+<ellipse class="mark-slit" cx="84" cy="82" rx="4.5" ry="28" fill="url(#favi-slit)"/></g>
+<circle cx="84" cy="82" r="28" fill="none" stroke="url(#favi-ring)" stroke-width="3"/></g>
+<rect x="0" y="57.8" width="160" height="26" fill="url(#favi-shadow)"/></g><defs><linearGradient id="favu-steel" gradientUnits="userSpaceOnUse" x1="0" y1="44" x2="0" y2="96"><stop offset="0" style="stop-color:#F3F6F9"/><stop offset="0.35" style="stop-color:#C9D0D8"/><stop offset="0.7" style="stop-color:#7D8794"/><stop offset="1" style="stop-color:#4C5562"/></linearGradient></defs>
+<g class="mark-lid mark-lid-upper"><path d="M6 94C36 58.2 98 42.2 158 56.2C151 61.5 146 64.7 140 67.1C108 61.8 52 67.8 6 94Z" fill="url(#favu-steel)"/><path class="mark-edge" d="M7 93.4C36 58.2 98 42.2 157 56.2" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.4"/></g><defs><linearGradient id="favl-whip" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="159" y2="0"><stop offset="0" stop-color="#A9B2BE"/><stop offset="0.6" stop-color="#BFC7D1"/><stop offset="0.85" style="stop-color:#C2D2DB"/><stop offset="1" style="stop-color:#7C9BB1"/></linearGradient></defs>
+<g class="mark-lid mark-lid-lower"><path class="mark-whip" d="M6 94C42 123.8 102 123.8 138 93.1C146 84 153 72 159 45.1C154 68 147 79.3 136 86.9C102 111.2 44 112.2 6 94Z" fill="url(#favl-whip)"/></g>
+</svg>

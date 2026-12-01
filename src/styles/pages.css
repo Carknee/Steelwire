@@ -1,0 +1,225 @@
+/* ==========================================================================
+   Pages: News (with the quick read), CVE Lookup, Settings.
+   Each workspace has its own rail beside its main column: News (views and topics), CVE Lookup (history), Settings
+   (sections). The rails share one look: lit entries in a glass column.
+   ========================================================================== */
+
+/* ---- workspace rails ---- */
+.rail-label { padding: 0 10px 6px; font-family: var(--font-cond); font-size: 10px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--text-faint); }
+.rail-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--text-dim); font-family: var(--font-body); font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; transition: color var(--t-fast), background var(--t-fast), box-shadow var(--t-fast); }
+.rail-item:hover { color: var(--text); background: rgba(255, 255, 255, 0.045); }
+.rail-item[aria-pressed="true"] { color: #fff; background: var(--gel-smoke), var(--accent-wash); box-shadow: inset 0 0 0 1px var(--accent-line); }
+.rail-item .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail-item svg { width: 15px; height: 15px; flex: none; color: var(--accent-hi); opacity: 0.85; }
+.rail-led { width: 7px; height: 7px; flex: none; margin: 0 4px; border-radius: 50%; background: color-mix(in srgb, var(--text-faint) 55%, transparent); transition: background var(--t-fast), box-shadow var(--t-fast); }
+.rail-item[aria-pressed="true"] .rail-led { background: radial-gradient(circle at 35% 30%, #fff, var(--accent) 60%); box-shadow: 0 0 8px var(--accent); }
+.rail-count { flex: none; font-size: 10.5px; font-weight: 700; padding: 0 7px; line-height: 18px; border-radius: 9px; color: var(--accent-hi); background: var(--accent-wash); }
+
+/* ---- News ---- */
+.news-page { container: news / inline-size; }
+.news-layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 22px; align-items: start; }
+.news-rail { position: sticky; top: 0; display: grid; gap: 18px; padding: 14px 8px; border-radius: var(--radius); background: color-mix(in srgb, var(--surface-1) 70%, transparent); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.rail-group { display: grid; gap: 2px; }
+.news-main { min-width: 0; }
+@container news (max-width: 880px) {
+  .news-layout { grid-template-columns: minmax(0, 1fr); }
+  .news-rail { position: static; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; }
+  .news-rail .rail-group { display: flex; flex-wrap: wrap; gap: 4px; }
+  .news-rail .rail-label { display: none; }
+  .news-rail .rail-item { width: auto; padding: 6px 12px; border-radius: 999px; }
+}
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.toolbar .search { flex: 1 1 260px; min-width: 200px; }
+.toolbar select { width: auto; min-width: 150px; }
+.news-progress { margin-bottom: 12px; }
+.news-list { padding: 6px 0; }
+
+.article { position: relative; display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 0 14px; padding: 16px 22px 16px 18px; transition: background var(--t-fast); }
+.article + .article::after { content: ""; position: absolute; left: 18px; right: 22px; top: 0; height: 1px; background: var(--line); }
+.article:hover { background: linear-gradient(90deg, rgba(255, 255, 255, 0.035), transparent 80%); }
+.article-dot { width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; }
+/* unread: a lit LED (static: fifty animated glows would repaint the list continuously) */
+.article.unread .article-dot { background: radial-gradient(circle at 35% 30%, #fff, var(--accent-hi) 40%, var(--accent) 80%); box-shadow: 0 0 8px var(--accent); }
+.article-body { min-width: 0; }
+.article-title { display: block; padding: 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; font-size: 15.5px; font-weight: 600; line-height: 1.4; letter-spacing: -0.005em; }
+.article-title:hover { color: #fff; text-decoration: underline; text-decoration-color: var(--accent-line); text-underline-offset: 3px; }
+.article.read .article-title { color: var(--text-dim); font-weight: 500; }
+.article-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; color: var(--text-faint); font-size: 12.5px; }
+.article-meta b { color: var(--text-dim); font-weight: 600; }
+.article-desc { margin-top: 6px; color: var(--text-dim); font-size: 13.5px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.article-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.article-actions { display: flex; align-items: center; gap: 4px; align-self: start; }
+.qr-toggle .caret { width: 14px; height: 14px; transform: rotate(-90deg); transition: transform var(--t-med) var(--ease); }
+.qr-toggle.on .caret { transform: rotate(0); }
+
+/* the quick read: a glass slate that opens under the headline */
+.qr { position: relative; display: grid; gap: 12px; margin-top: 12px; padding: 18px 18px 14px; border-radius: var(--radius); overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--surface-2)), var(--surface-1));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent-hi) 50%, transparent), inset 0 0 0 1px var(--accent-line), 0 8px 24px rgba(0, 0, 0, 0.3); animation: qr-in var(--t-slow) var(--ease) both; }
+.qr::before { content: "Quick Read"; position: absolute; top: 0; right: 14px; padding: 2px 9px; border-radius: 0 0 7px 7px; background: var(--gel); color: #fff; font-family: var(--font-cond); font-size: 9.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+@keyframes qr-in { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 1; transform: none; } }
+.qr-lead { font-size: 14.5px; line-height: 1.6; }
+.qr-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.qr-note { flex: 1 1 260px; color: var(--text-faint); font-size: 12.5px; }
+
+/* ---- CVE Lookup ---- */
+/* One reading axis. The workspace is a frame centred in the page: the results column (at most --inv-read wide) and,
+   when the page is wide enough for both, the history column beside it. The breakpoint is a container query on the page
+   itself, so it follows the space Steelwire actually has, not the screen size. Every card in the results column spans its
+   full width with the same inner inset (--inset), and every fact list uses the same label column (--fact-label), so
+   labels and values line up on the same vertical lines from the overview to the technical details. */
+.inv-page { max-width: none; padding-left: 14px; padding-right: 14px; container: inv / inline-size; }
+.inv-frame {
+  --inv-read: 960px; --inv-aside: 300px; --inv-gap: 20px; --inset: 24px; --fact-label: 184px;
+  width: 100%; max-width: calc(var(--inv-read) + var(--inv-gap) + var(--inv-aside)); margin-inline: auto;
+}
+.inv-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--inv-aside); gap: var(--inv-gap); align-items: start; }
+@container inv (max-width: 1277px) {
+  .inv-frame { max-width: var(--inv-read); }
+  .inv-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@container inv (min-width: 1760px) {
+  .inv-frame { --inv-read: 1040px; --inv-aside: 340px; }
+}
+.inv-main, .inv-aside { min-width: 0; }
+/* beside the results, history stays in view while you read; below them it scrolls with the page */
+.inv-aside { position: sticky; top: 8px; max-height: calc(100vh - 170px); overflow-y: auto; scrollbar-width: thin; }
+@container inv (max-width: 1277px) {
+  .inv-aside { position: static; max-height: none; overflow: visible; }
+}
+.inv-aside { gap: 14px; }
+.inv-form { gap: 10px; }
+.inv-input { display: flex; align-items: center; gap: 12px; }
+/* the console: a gel lens, a deep input well and the primary action */
+.inv-input > svg { width: 40px; height: 40px; flex: none; padding: 10px; border-radius: 50%; color: #fff; background: var(--gel); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent), 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent); }
+.inv-input input { flex: 1; min-width: 0; padding: 12px 16px; font-family: var(--font-mono); font-size: 16.5px; color: var(--accent-ice); letter-spacing: 0.02em; border-radius: 12px; }
+.inv-form { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 90%, transparent), color-mix(in srgb, var(--surface-1) 92%, transparent)); }
+.tool-hint { min-height: 20px; margin: -2px 0 0 52px; color: var(--text-faint); font-size: 13px; }
+.tool-hint.ok { color: var(--accent-hi); }
+.tool-hint.bad { color: var(--warn-text); }
+.sugg { margin-left: 52px; overflow: hidden; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--void); }
+.sugg-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 9px 14px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); text-align: left; cursor: pointer; }
+.sugg-row:last-of-type { border-bottom: 0; }
+.sugg-row[aria-selected="true"], .sugg-row:hover { background: var(--accent-wash); }
+.sugg-main { display: grid; min-width: 0; }
+.sugg-main b, .sugg-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sugg-main b { font-weight: 600; }
+.sugg-main small { color: var(--text-dim); }
+.sugg-empty { padding: 10px 14px; color: var(--text-dim); font-size: 13.5px; }
+
+
+.inv-result { gap: 18px; margin-top: 16px; }
+.inv-frame .card-pad { padding-left: var(--inset); padding-right: var(--inset); }
+.inv-subject .inv-value { font-size: 19px; color: #fff; }
+/* the subject: an aqua light along the top edge marks the CVE being looked at */
+.inv-subject { background:
+  linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent-hi) 60%, transparent) 30%, transparent 70%) top / 100% 2px no-repeat,
+  radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
+  linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 90%, transparent), color-mix(in srgb, var(--surface-1) 92%, transparent)); }
+/* the CVE's product under its id, when it was checked, and the summary row of the four facts that matter most */
+.cve-product { margin-top: 2px; color: var(--text-dim); font-size: 14.5px; }
+.cve-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
+.cve-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 18px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.cve-stat { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.cve-stat dt { font-family: var(--font-cond); font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-faint); }
+.cve-stat dd { display: grid; gap: 3px; justify-items: start; margin: 0; }
+.cve-stat-num { font-family: var(--font-display); font-weight: 400; font-size: 16px; color: #fff; }
+.scan-card { display: grid; justify-items: center; gap: 14px; padding: 30px 20px 26px; }
+.inv-result[aria-busy="true"] { opacity: 0.35; filter: saturate(0.5); pointer-events: none; transition: opacity var(--t-med), filter var(--t-med); }
+.inv-sources td { vertical-align: top; }
+.inv-sources td:first-child { width: 1%; }
+.inv-empty { margin-top: 16px; }
+.evidence-group { padding-bottom: 14px; }
+.evidence-head { display: flex; align-items: baseline; gap: 10px; padding: 16px var(--inset, 24px) 8px; }
+.evidence-head b { font-family: var(--font-cond); font-size: 14.5px; font-weight: 600; }
+.evidence-group .obs { margin: 0 var(--inset, 22px); }
+
+.list-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 22px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); text-align: left; cursor: pointer; transition: background var(--t-fast); }
+.list-row:last-child { border-bottom: 0; }
+.list-row:hover, .list-row.on { background: linear-gradient(90deg, var(--accent-wash), transparent 85%); }
+.list-row.on { box-shadow: inset 3px 0 0 var(--accent); }
+.list-row-main { display: grid; flex: 1; min-width: 0; }
+.list-row-main b, .list-row-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-row-main b { font-weight: 600; }
+.list-row-main small { color: var(--text-dim); }
+.list-row .chip { flex: none; }
+.inv-aside .card { padding-bottom: 10px; }
+
+/* ---- CVE Lookup: result panels ---- */
+.panel { min-width: 0; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px var(--inset) 4px; }
+.panel-head > svg { color: var(--accent-hi); }
+.panel-head h4, .panel-head > b { margin: 0; font-family: var(--font-cond); font-size: 12.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-ice); }
+.panel-body { display: grid; gap: 10px; padding: 8px var(--inset) 14px; min-width: 0; }
+.panel-body h5 { margin: 8px 0 0; font-family: var(--font-cond); font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-hi); }
+.panel-body p { margin: 0; }
+.panel-source { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 9px var(--inset); border-top: 1px solid var(--line); color: var(--text-faint); font-size: 12px; }
+.panel-source + .panel-source { border-top: 0; padding-top: 0; }
+.facts { display: grid; gap: 0; margin: 0; }
+.fact { display: grid; grid-template-columns: var(--fact-label, 184px) minmax(0, 1fr); gap: 14px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.fact:last-child { border-bottom: 0; }
+.fact dt { color: var(--text-dim); font-size: 13px; }
+.fact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.sub-details > summary { cursor: pointer; color: var(--text-dim); font-size: 13px; padding: 4px 0; }
+.sub-details[open] > summary { margin-bottom: 6px; }
+.ref-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.ref-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ext-link { display: inline-flex; align-items: center; gap: 4px; overflow-wrap: anywhere; }
+.vuln-desc { line-height: 1.6; }
+.tbl.compact th, .tbl.compact td { padding: 6px 10px; font-size: 13px; vertical-align: top; }
+.table-scroll .tbl.compact { min-width: 520px; }
+.tbl.compact th { white-space: normal; }
+.tbl.compact th:first-child, .tbl.compact td:first-child { padding-left: 0; }
+.tech-details > summary { padding: 14px var(--inset); cursor: pointer; color: var(--text-dim); }
+.inv-sources .src-name { width: 1%; white-space: nowrap; }
+.inv-sources .src-status { width: 1%; white-space: nowrap; }
+.inv-sources .src-time { width: 1%; white-space: nowrap; }
+.src-legend { margin: 0; padding: 4px var(--inset) 12px; }
+.tech-body { padding: 0 0 14px; }
+
+/* ---- Settings: a control panel — the section rail beside the sections ---- */
+.settings-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 22px; align-items: start; container-type: inline-size; }
+.settings-index { position: sticky; top: 0; z-index: 10; display: grid; gap: 2px; padding: 12px 8px; border-radius: var(--radius); background: color-mix(in srgb, var(--surface-1) 70%, transparent); box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.settings-content { min-width: 0; }
+.settings-body { gap: 18px; max-width: 1000px; }
+.settings-section { gap: 14px; }
+/* each section's title follows you down the section: pinned to the top of the page while the section scrolls under it,
+   then pushed away by the next section (sticky within its own card; the card pads 20px 24px, so the bar reaches its edges) */
+.settings-section-title { position: sticky; top: 0; z-index: 5; margin: -20px -24px 0; padding: 14px 24px 12px; border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+  box-shadow: 0 1px 0 var(--line), 0 8px 14px -10px rgba(0, 0, 0, 0.6); }
+.settings-section-sub { margin: -10px 0 0; }
+.settings-section h2 { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 400; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ice); }
+/* each section's icon sits in a gel bead */
+.settings-section h2 svg { width: 32px; height: 32px; padding: 8px; flex: none; border-radius: 50%; color: #fff; background: var(--gel); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 10px color-mix(in srgb, var(--accent) 30%, transparent); }
+@media (max-width: 1080px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .settings-index { position: static; display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; }
+  .settings-index .rail-item { width: auto; padding: 6px 12px; border-radius: 999px; }
+}
+
+/* ---- Today's Briefing (src/components/Briefing.tsx): one compact card above the headlines, collapsible ---- */
+.briefing { margin-bottom: 12px; }
+.briefing-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 18px; border: 0; background: none; color: var(--text); cursor: pointer; text-align: left; border-radius: var(--radius); }
+.briefing-head > svg:first-child { color: var(--accent-hi); flex: none; }
+.briefing-title { font-family: var(--font-cond); font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ice); }
+div.briefing-head { cursor: default; }
+.briefing-status { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; white-space: nowrap; }
+.briefing-state { color: var(--text-dim); font-weight: 600; }
+.briefing-when { color: var(--text-faint); }
+.briefing-count { display: none; } /* phone only: how many stories wait behind the collapsed bar */
+/* the phone's Filters button (styles/mobile.css); the desktop always shows the toolbar */
+.filters-btn { display: none; }
+.page-head-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.briefing-caret { flex: none; color: var(--text-faint); transition: transform var(--dur-fast) var(--ease); }
+.briefing.closed .briefing-caret { transform: rotate(-90deg); }
+.briefing-list { margin: 0; padding: 0 18px 10px; list-style: none; counter-reset: story; }
+.briefing-list > li { counter-increment: story; border-top: 1px solid var(--line); }
+.briefing-story { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: baseline; gap: 10px; width: 100%; padding: 9px 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; }
+.briefing-story::before { content: counter(story); color: var(--accent-hi); font-family: var(--font-display); font-size: 11.5px; }
+.briefing-headline { font-weight: 600; font-size: 14px; line-height: 1.35; }
+.briefing-story:hover .briefing-headline { color: #fff; }
+.briefing-sources { color: var(--text-faint); font-size: 12px; white-space: nowrap; }
+.briefing-articles { margin: 0 0 10px 30px; padding: 0; list-style: none; display: grid; gap: 5px; font-size: 13px; }
+/* a headline that affects something on the Relevant to Me list */
+.chip.relevant { color: var(--accent-ice); border-color: var(--accent-line); background: var(--accent-wash); }

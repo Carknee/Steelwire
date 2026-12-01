@@ -1,0 +1,162 @@
+/* ==========================================================================
+   STEELWIRE — ONYX design tokens. Every colour, size and duration in the app comes from here.
+
+   The idea: Steelwire is a piece of millennium hardware. A brushed graphite casing (the deck along the top, the status strip
+   along the bottom) holds a dark display, the way a silver early-2000s gadget frames its screen. Content lives on the
+   display, where long reading stays comfortable; the casing carries the brand, the controls and the clock.
+
+   Fonts are bundled locally (SIL OFL 1.1): Michroma (the wordmark, workspace titles, the clock; the wide, extended
+   face of 2001 technology), Sora (interface and text), JetBrains Mono (values such as CVE ids).
+   ========================================================================== */
+
+@font-face { font-family: "Michroma"; font-style: normal; font-weight: 400; font-display: swap; src: url("../../node_modules/@fontsource/michroma/files/michroma-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 400; font-display: swap; src: url("../../node_modules/@fontsource/sora/files/sora-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 500; font-display: swap; src: url("../../node_modules/@fontsource/sora/files/sora-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 600; font-display: swap; src: url("../../node_modules/@fontsource/sora/files/sora-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-style: normal; font-weight: 700; font-display: swap; src: url("../../node_modules/@fontsource/sora/files/sora-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono Variable"; font-style: normal; font-weight: 100 800; font-display: swap; src: url("../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations"); }
+
+:root {
+  color-scheme: dark;
+
+  /* ==== STEELWIRE ONYX — the colour system ====
+     CASING   Graphite    #2A303A  the window's brushed body: the deck and the status strip
+              Shade       #1A1F27  the casing's shadowed curve and its recessed tracks
+              Case Ink    #E4E9EF  text and glyphs printed on the casing
+     DISPLAY  Night       #060A12  the screen where content lives
+     LIGHT    Aqua        #2EA8FF  the one light, worn as a muted steel blue (see --sat): selection, the eye's whip of light, the ribbons
+              Glow        #9EDCFF  the light at full brightness: highlights, focus; nearly white once muted
+              Deep        #0B5FA8  the light in shadow: gel depth, pressed states
+     METAL    Chrome      #B9C3D0  bezels, knobs, the window beads
+     ACCENT   Crimson     #E0414B  the close button and destructive actions only
+     Grey and silver carry the look; the light adds a little cool blue and white, never a fill.
+     Verdict and status colours are a separate semantic set below; decoration never borrows them.
+     The same values live in src/brand/mark.mjs (PALETTE); a test keeps them equal. */
+  --graphite: #2a303a;
+  --shade: #1a1f27;
+  --case-ink: #e4e9ef;
+  --night: #060a12;
+  --aqua: #2ea8ff;
+  --glow: #9edcff;
+  --deep: #0b5fa8;
+  --chrome: #b9c3d0;
+  --crimson: #e0414b;
+
+  /* how much of the blue the light keeps (1 = full aqua, 0 = grey), and how much blue tints the display */
+  --sat: 0.25;
+  --sat-b: 0.25;
+
+  /* ---- the casing ---- */
+  --case-hi: #4a5262;
+  --case: var(--graphite);
+  --case-lo: var(--shade);
+  --case-edge: #0c0f14;
+  --case-groove: #151920;
+  --case-ink-dim: #9aa4b2;
+  --case-gloss: linear-gradient(180deg, var(--case-hi) 0%, var(--case) 46%, color-mix(in srgb, var(--case) 70%, var(--case-lo)) 100%);
+
+  /* the casing's fittings: the LCD's glass, a recessed well in the casing, the close bead's highlight and shadow */
+  --lcd-hi: #0b1a2c;
+  --lcd-lo: #050b14;
+  --lcd-dim: #7a8ea6;
+  --well-dark-lo: #0e1117;
+  --well-dark-hi: #161a21;
+  --crimson-hi: #ffd0d3;
+  --crimson-lo: #a8222c;
+
+  /* ---- the display, darkest to lightest ---- */
+  --void: hsl(222 calc(48% * var(--sat-b)) 2.6%);
+  --surface-0: hsl(220 calc(40% * var(--sat-b)) 5%);
+  --surface-1: hsl(219 calc(36% * var(--sat-b)) 7.5%);   /* night */
+  --surface-2: hsl(219 calc(30% * var(--sat-b)) 10.5%);
+  --surface-3: hsl(218 calc(26% * var(--sat-b)) 14.5%);
+  --line: rgba(255, 255, 255, 0.075);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  /* ---- the light: aqua, muted by --sat ---- */
+  --accent: hsl(205 calc(100% * var(--sat)) 59%);         /* aqua #2EA8FF */
+  --accent-hi: hsl(201 calc(100% * var(--sat)) 81%);      /* glow #9EDCFF */
+  --accent-ice: hsl(205 calc(60% * var(--sat)) 95%);
+  --accent-deep: hsl(208 calc(88% * var(--sat)) 35%);     /* deep #0B5FA8 */
+  --accent-wash: hsl(205 calc(100% * var(--sat)) 59% / 0.12);
+  --accent-line: hsl(205 calc(100% * var(--sat)) 59% / 0.38);
+  /* gel: the glossy capsule material — a bright top half, a deep bottom half, a glow along the lower edge */
+  --gel: linear-gradient(180deg, hsl(201 calc(100% * var(--sat)) 86%) 0%, hsl(205 calc(100% * var(--sat)) 62%) 46%, hsl(208 calc(90% * var(--sat)) 42%) 52%, hsl(205 calc(100% * var(--sat)) 60%) 100%);
+  --gel-smoke: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 48%, rgba(0, 0, 0, 0.18) 52%, rgba(255, 255, 255, 0.05) 100%);
+  --crimson-gel: linear-gradient(180deg, #ffb3b8 0%, var(--crimson) 48%, var(--crimson-lo) 52%, #e85a63 100%);
+
+  /* ---- chrome ---- */
+  --chrome-hi: #ffffff;
+  --chrome-lo: #5d6878;
+  --chrome-text: linear-gradient(180deg, #ffffff 0%, #e4ebf3 38%, #8c98a8 50%, #2c3644 52%, color-mix(in srgb, var(--accent) 45%, #b9c7d6) 68%, #eef3f8 86%, var(--chrome) 100%);
+
+  /* ---- semantic: status colours (never muted, never decoration; always paired with words or a glyph) ---- */
+  --ok: #3fd98a;          /* benign, success */
+  --ok-text: #9fe6b4;
+  --warn: #ffb02e;        /* suspicious, warning */
+  --warn-text: #ffd48a;
+  --danger: #ff5a64;      /* malicious, error */
+  --danger-text: #ffb3b8;
+  --unknown: #9aa6b2;     /* unknown / insufficient evidence: neutral, never green */
+  --info: var(--accent);
+  --info-text: var(--accent-hi);
+
+  /* ---- text on the display (contrast on night: about 16:1, 9:1 and 5.2:1) ---- */
+  --text: #e9f0f8;
+  --text-dim: #a3b0c0;
+  --text-faint: #74839a;
+
+  --focus: var(--accent-hi);
+
+  /* ---- shape: rounded, soft, molded — nothing cut, nothing sharp ---- */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 18px;
+
+
+  /* ---- layout: the casing's deck, the display, the status strip ---- */
+  --deck-h: 66px;
+  --status-h: 28px;
+  --case-pad: 10px;
+
+  /* ---- type ---- */
+  --font-display: "Michroma", "Segoe UI", sans-serif;
+  --font-cond: "Sora", "Segoe UI", sans-serif;
+  --font-body: "Sora", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Cascadia Mono", Consolas, monospace;
+
+  /* ---- motion system (mirrored for script-driven motion in src/ui/motionTokens.ts) ----
+     Durations: instant 90 · fast 140 · base 240 · slow 420 · scene 900 (environment glides) · startup 1900 / 3400 (first
+     launch) · shutdown 1000. Easing: standard (decelerate into place), emphasized (bigger moves), exit (accelerate away).
+     Only transform and opacity are animated, so motion runs on the compositor and stays smooth while the app works. */
+  --dur-instant: 90ms;
+  --dur-fast: 140ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+  --dur-scene: 900ms;
+  --ease-standard: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --ease-out-back: cubic-bezier(0.2, 1.3, 0.4, 1);
+  --boot-ms: 1900ms;
+  /* legacy aliases used across the stylesheets */
+  --t-fast: var(--dur-fast);
+  --t-med: var(--dur-base);
+  --t-slow: var(--dur-slow);
+  --ease: var(--ease-standard);
+}
+
+
+/* Reduced motion: honour the OS setting unless the user chose "Always animate" (data-motion="full"),
+   and always when they chose "Reduce motion" (data-motion="reduce"). State changes stay visible through
+   colour, icon and text. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) { --dur-instant: 1ms; --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-scene: 1ms; }
+  :root:not([data-motion="full"]) *, :root:not([data-motion="full"]) *::before, :root:not([data-motion="full"]) *::after {
+    animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important;
+  }
+}
+:root[data-motion="reduce"] { --dur-instant: 1ms; --dur-fast: 1ms; --dur-base: 1ms; --dur-slow: 1ms; --dur-scene: 1ms; }
+:root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after {
+  animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important;
+}

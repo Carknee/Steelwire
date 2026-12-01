@@ -1,0 +1,30 @@
+/* ==========================================================================
+   Original illustrations (src/components/art.tsx). Continuous decorative motion lives on the shared 30 fps clock
+   (src/ui/ambient.ts); the CSS animations here only run while work is in progress (the scanner).
+   ========================================================================== */
+
+/* ---- the lookup scanner: compositor layers only (transform / opacity), so it stays smooth under load ---- */
+.scanner { display: grid; justify-items: center; gap: 14px; }
+.scan-stage { position: relative; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.5)); }
+.scan-layer { position: absolute; inset: 0; display: block; }
+.scan-layer > svg { display: block; overflow: visible; }
+.scan-halo { inset: 4%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 32%, transparent), transparent); animation: scan-breathe 2.4s var(--ease-standard) infinite alternate; will-change: opacity; }
+/* the beam: a bright point with a trailing glow, sweeping the lens and back (the lens is its mask) */
+.scan-beam-clip { position: absolute; overflow: hidden; border-radius: 50%; }
+/* the eye searches: the iris looks from side to side inside the steel lids (the opening stays put) */
+.scan-mark { position: absolute; inset: 0; }
+.scan-mark .mark-iris-ball { animation: scan-look 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; will-change: transform; }
+@keyframes scan-look { from { transform: translate(-11px, 0); } to { transform: translate(11px, 0); } }
+.scan-beam { position: absolute; top: 0; bottom: 0; left: 0; width: 34%;
+  background: radial-gradient(closest-side, #ffffff, color-mix(in srgb, var(--accent-hi) 80%, transparent) 30%, color-mix(in srgb, var(--accent) 40%, transparent) 60%, transparent);
+  animation: scan-sweep 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; will-change: transform; }
+/* signal going out to the sources: ripples spread beneath the eye and fade */
+.scan-ripple { position: absolute; left: 20%; right: 20%; bottom: 4%; height: 16%; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--accent-hi) 70%, transparent); animation: scan-ripple 2.2s var(--ease-standard) infinite; will-change: transform, opacity; }
+.scan-ripple-2 { animation-delay: -1.1s; }
+@keyframes scan-sweep { from { transform: translate3d(0%, 0, 0); } to { transform: translate3d(195%, 0, 0); } }
+@keyframes scan-breathe { from { opacity: 0.5; } to { opacity: 1; } }
+@keyframes scan-ripple { from { opacity: 0.8; transform: scale(0.6); } to { opacity: 0; transform: scale(1.5); } }
+.scanner-target { max-width: 100%; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--accent-line); background: color-mix(in srgb, var(--surface-0) 70%, transparent); color: var(--accent-ice); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- the empty-state eye (static: it sits on screen for long periods) ---- */
+.empty-eye { overflow: visible; }

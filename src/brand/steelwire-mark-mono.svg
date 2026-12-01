@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" color="#060A12">
+<defs><clipPath id="swo-open"><path d="M6 94C52 67.8 108 61.8 140 67.1L136 86.9C102 111.2 44 112.2 6 94Z"/></clipPath></defs>
+<g clip-path="url(#swo-open)"><circle cx="84" cy="82" r="26.5" fill="#ffffff" stroke="currentColor" stroke-width="3"/>
+<line x1="56" y1="82" x2="112" y2="82" stroke="currentColor" stroke-width="2.3"/><ellipse cx="84" cy="82" rx="4.5" ry="28" fill="currentColor"/></g>
+<path d="M6 94C36 58.2 98 42.2 158 56.2C151 61.5 146 64.7 140 67.1C108 61.8 52 67.8 6 94Z" fill="currentColor"/><path d="M6 94C42 123.8 102 123.8 138 93.1C146 84 153 72 159 45.1C154 68 147 79.3 136 86.9C102 111.2 44 112.2 6 94Z" fill="currentColor"/>
+</svg>

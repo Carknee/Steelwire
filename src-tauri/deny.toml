@@ -1,0 +1,51 @@
+# cargo-deny policy for Steelwire (Apache-2.0).
+# Run: cargo install cargo-deny --locked && cargo deny check
+# Inventory verified 2026-10-23 against the full Cargo.lock (all platforms).
+
+[graph]
+all-features = true
+
+[licenses]
+confidence-threshold = 0.9
+# Permissive licenses, plus MPL-2.0 (file-level copyleft; used unmodified by cssparser/option-ext, compatible with
+# Apache-2.0 distribution). Strong copyleft (GPL/AGPL) is NOT allowed. r-efi is multi-licensed
+# (MIT OR Apache-2.0 OR LGPL-2.1-or-later) and is used under MIT/Apache.
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "0BSD",
+    "CC0-1.0",
+    "BSL-1.0",
+    "Unlicense",
+    "MPL-2.0",
+    "CDLA-Permissive-2.0",
+]
+
+[advisories]
+version = 2
+# Known and reviewed 2026-10-23: all of these are Linux-only transitive dependencies (GTK / D-Bus secret-service stack)
+# that are NOT compiled into the Windows build (`cargo tree -i glib --target x86_64-pc-windows-msvc` is empty).
+# Re-check when targeting Linux. Nothing is ignored for vulnerabilities, only for these unmaintained/unsound notices.
+ignore = [
+    "RUSTSEC-2024-0370", # proc-macro-error unmaintained (build-time, via gtk-rs on Linux)
+    "RUSTSEC-2026-0370", # zvariant unmaintained (Linux secret-service only)
+    "RUSTSEC-2026-0371", # zbus_names unmaintained (Linux secret-service only)
+    "RUSTSEC-2026-0372", # zvariant_derive unmaintained (Linux secret-service only)
+    "RUSTSEC-2026-0543", # chrono unmaintained: no replacement release yet, and feed-rs depends on it; not a vulnerability. Re-check on upgrades.
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover: on a phone the page may run edge to edge; the styles keep content inside the safe area -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Steelwire</title>
+    <!-- the ?v= is a cache-buster: browsers keep favicons in their own long-lived cache, so bump it when the mark changes -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=steelwire" />
+    <!-- the Home Screen icon and name when the web interface is added to an iPhone or iPad -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=steelwire" />
+    <meta name="apple-mobile-web-app-title" content="Steelwire" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

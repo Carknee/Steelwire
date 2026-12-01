@@ -1,0 +1,312 @@
+/* ==========================================================================
+   The window: a brushed graphite casing — the deck along the top, the status strip along the bottom — holding a
+   dark display set into it. The environment, the pages and the startup and shutdown sequences live in the display.
+   ========================================================================== */
+
+/* ---- the casing ---- */
+.chassis {
+  position: fixed; inset: 0; z-index: 1; overflow: clip; /* never a scroll container: focus or scrollIntoView must not shift it */
+  border-radius: 18px;
+  background: var(--case-gloss);
+  box-shadow: inset 0 1px 0 var(--case-hi), inset 0 -1px 0 color-mix(in srgb, var(--case-edge) 60%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--case-edge) 55%, transparent);
+}
+/* the casing's sheen: a soft highlight across the top and a breath of colour in the gloss */
+.chassis::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; border-radius: inherit;
+  background:
+    radial-gradient(120% 60% at 18% -12%, color-mix(in srgb, var(--case-hi) 85%, transparent), transparent 60%),
+    radial-gradient(80% 50% at 92% 0%, color-mix(in srgb, var(--glow) 16%, transparent), transparent 60%);
+}
+.chassis-inner {
+  position: relative; z-index: 1; height: 100%; min-width: 0; overflow: clip;
+  display: grid; grid-template-rows: var(--deck-h) minmax(0, 1fr) var(--status-h);
+  padding: 0 var(--case-pad);
+}
+/* ---- the black dip (src/ui/windowChrome.ts, the startup and shutdown sequences): a black layer over the whole window.
+   Startup begins in black and the casing fades in around the dark display; shutdown fades the casing to black around
+   the display as it switches off, and the window goes last.
+   Full screen: the display fades to black, then the black window fades away, so Windows changes the window's size while
+   nothing of it is visible (a resizing window draws in steps, and a black rectangle snapping to a new size looks
+   choppy). At the new size the black fades back in, then the display. Opacity only. */
+.dip { position: absolute; inset: 0; z-index: 50; pointer-events: none; background: #000; opacity: 0; }
+html[data-fs="black"] .dip { opacity: 1; transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+html[data-fs="gone"] .dip, html[data-fs="back"] .dip { opacity: 1; }
+html[data-fs="gone"] .chassis { opacity: 0; transition: opacity 150ms cubic-bezier(0.4, 0, 1, 1); }
+html[data-fs="back"] .chassis { opacity: 1; transition: opacity 150ms cubic-bezier(0, 0, 0.2, 1); }
+html[data-fs="rise"] .dip { opacity: 0; transition: opacity 400ms cubic-bezier(0.2, 0, 0, 1); }
+/* leaving full screen, the window comes back as itself rather than as a black box first: a black rectangle fading in
+   over whatever is behind the window reads as a grey box */
+html[data-fs="clear"] .chassis { opacity: 0; }
+html[data-fs="appear"] .chassis { opacity: 1; transition: opacity 320ms cubic-bezier(0.2, 0, 0, 1); }
+html[data-fs] .dip { pointer-events: auto; }
+.chassis-inner[data-boot] > .dip { animation: dip-lift calc(var(--boot-ms, 1900ms) * 0.2) cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes dip-lift { from { opacity: 1; } to { opacity: 0; } }
+/* closing: under the display, so the screen switching off stays visible while the casing goes dark around it */
+.chassis-inner[data-closing] > .body { z-index: 3; }
+.chassis-inner[data-closing] > .dip { z-index: 2; animation: dip-close 1000ms var(--ease-standard) both; }
+@keyframes dip-close { 0%, 18% { opacity: 0; } 50%, 100% { opacity: 1; } }
+/* the very last step: the black window fades away once the screen is off */
+.chassis.closing { opacity: 0; transition: opacity 120ms var(--ease-exit) 880ms; }
+
+/* maximized / full screen, and the web interface in a browser tab: square corners */
+html[data-max] .chassis, html[data-web] .chassis { border-radius: 0; }
+html[data-web] .chassis { box-shadow: none; }
+
+/* ---- the deck: brand, workspaces, search, clock, window buttons ---- */
+.chassis-inner > .titlebar { z-index: 20; }
+.chassis-inner > .body { z-index: 1; }
+.chassis-inner > .statusbar { z-index: 2; }
+.titlebar {
+  position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; align-items: center; gap: 18px;
+  height: var(--deck-h); padding: 0 2px 0 6px; color: var(--case-ink);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand > .mark { filter: drop-shadow(0 2px 3px rgba(23, 32, 48, 0.28)); }
+.brand .wm { display: flex; flex-direction: column; line-height: 1; }
+.wordmark { font-family: var(--font-display); font-weight: 400; }
+/* printed on the casing: dark ink, embossed by a hairline of light beneath */
+.brand .wordmark { font-size: 19px; letter-spacing: 0.2em; color: var(--case-ink); text-shadow: 0 1px 0 var(--case-hi); }
+.chrome-text { background: var(--chrome-text); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.7)) drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 30%, transparent)); }
+/* on the casing the wordmark is printed in ink, not chromed */
+.brand .wordmark.chrome-text { background: none; -webkit-text-fill-color: var(--case-ink); color: var(--case-ink); filter: none; }
+
+/* the workspace switcher: a recessed track with one gel pill that slides between the three segments */
+.ws-nav {
+  position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--case-groove) 85%, #000), var(--case-groove) 30%, var(--case-lo));
+  box-shadow: inset 0 2px 4px rgba(23, 32, 48, 0.28), inset 0 0 0 1px color-mix(in srgb, var(--case-edge) 70%, transparent), 0 1px 0 var(--case-hi);
+}
+.ws-pill {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 999px; pointer-events: none;
+  background: var(--gel); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -2px 6px color-mix(in srgb, var(--accent-hi) 50%, transparent), 0 2px 6px color-mix(in srgb, var(--accent-deep) 55%, transparent);
+  transition: transform var(--dur-slow) var(--ease-emphasized); will-change: transform;
+}
+.nav-item {
+  position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 999px; background: none;
+  color: var(--case-ink); font-family: var(--font-cond); font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+  transition: color var(--dur-base) var(--ease-standard), text-shadow var(--dur-base);
+}
+.nav-item:hover { color: var(--accent-deep); }
+.nav-item[aria-current="page"] { color: #fff; text-shadow: 0 1px 1px color-mix(in srgb, var(--accent-deep) 85%, transparent); }
+.nav-item svg { width: 16px; height: 16px; flex: none; }
+.nav-item .count { font-size: 10px; font-weight: 700; padding: 0 6px; line-height: 16px; border-radius: 8px; letter-spacing: 0; color: var(--case); background: var(--case-ink); text-shadow: none; }
+.nav-item[aria-current="page"] .count { color: var(--accent-deep); background: #fff; }
+
+/* the phone's tab bar (styles/mobile.css); wider screens use the switcher on the deck */
+.tabbar { display: none; }
+/* the News heading's topic line */
+.news-topic { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-weight: 600; }
+.news-topic .topic-glyph { color: var(--accent-hi); }
+/* the dash in "News — Unread", drawn rather than typed: the display font has no dash of its own, and a borrowed one
+   comes out short, or not at all on some phones */
+.page-head h1 .h1-sep { display: inline-block; width: 0.85em; height: max(2px, 0.075em); margin: 0 0.45em; vertical-align: 0.32em; border-radius: 1px; background: linear-gradient(90deg, var(--chrome-hi), var(--chrome)); opacity: 0.75; filter: none; }
+
+/* the search capsule: a white well recessed into the casing */
+.tb-center { display: flex; justify-content: center; min-width: 0; }
+.gsearch { position: relative; width: min(560px, 100%); }
+.gsearch-field {
+  position: relative; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 4px 0 15px; border-radius: 999px; color: var(--case-ink);
+  background: linear-gradient(180deg, var(--well-dark-lo), var(--well-dark-hi) 35%);
+  box-shadow: inset 0 2px 4px rgba(23, 32, 48, 0.22), inset 0 0 0 1px color-mix(in srgb, var(--case-edge) 75%, transparent), 0 1px 0 var(--case-hi);
+  transition: box-shadow var(--t-fast);
+}
+.gsearch-field:focus-within { box-shadow: inset 0 2px 4px rgba(23, 32, 48, 0.22), 0 0 0 2px var(--accent), 0 0 16px color-mix(in srgb, var(--accent) 45%, transparent); }
+.gsearch-field > svg { width: 16px; height: 16px; color: var(--case-ink-dim); flex: none; }
+.gsearch-field input, .gsearch-field input[type] { flex: 1; width: auto; min-width: 0; height: 100%; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; outline: none; color: var(--case-ink); }
+.gsearch-field input::placeholder { color: var(--case-ink-dim); }
+.gsearch-field .kbd { color: var(--case-ink-dim); border-color: color-mix(in srgb, var(--case-edge) 80%, transparent); background: linear-gradient(180deg, var(--case-hi), var(--case)); box-shadow: 0 1px 0 color-mix(in srgb, var(--case-edge) 60%, transparent); }
+.gs-go { position: relative; width: 32px; height: 32px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; color: #fff; background: var(--gel); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 3px color-mix(in srgb, var(--accent-deep) 60%, transparent); }
+.gs-go:hover { filter: brightness(1.08); }
+.gs-go svg { width: 15px; height: 15px; filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--accent-deep) 80%, transparent)); }
+.gsearch .menu { left: 0; right: 0; top: calc(100% + 8px); max-height: min(70vh, 520px); overflow-y: auto; z-index: 60; }
+
+/* the live clock (src/ui/Clock.tsx): a backlit LCD set into the casing */
+.clock {
+  position: relative; display: flex; align-items: baseline; gap: 9px; padding: 7px 14px 6px; overflow: hidden; border-radius: 9px; white-space: nowrap; cursor: default; user-select: none;
+  background: linear-gradient(180deg, var(--lcd-lo), var(--lcd-hi));
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 0 1px color-mix(in srgb, var(--case-edge) 70%, transparent), 0 1px 0 var(--case-hi);
+  font-family: var(--font-cond); font-weight: 600; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; font-variant-numeric: tabular-nums;
+}
+/* the LCD's fine scanlines and the glass's top reflection */
+.clock::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 45%), repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px); }
+.clock-date { color: color-mix(in srgb, var(--accent-hi) 75%, var(--lcd-dim)); text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 45%, transparent); }
+.clock-sep { color: var(--accent); }
+.clock-time { color: #fff; font-family: var(--font-display); font-weight: 400; font-size: 11.5px; letter-spacing: 0.08em; text-shadow: 0 0 8px var(--accent), 0 0 2px var(--accent-hi); }
+.clock-short { display: none; }
+@media (max-width: 1439px) { .clock-long { display: none; } .clock-short { display: inline; } }
+@media (max-width: 1150px) { .clock-short, .clock-sep { display: none; } }
+
+/* window buttons: round gel beads, crimson for close */
+.tb-right { display: flex; align-items: center; height: 100%; }
+.win-controls { display: flex; align-items: center; gap: 8px; padding-right: 6px; }
+.win-btn {
+  width: 18px; height: 18px; padding: 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer; color: transparent;
+  border: 1px solid color-mix(in srgb, var(--case-edge) 90%, transparent);
+  background: radial-gradient(circle at 50% 28%, #fff, var(--case) 45%, var(--case-lo) 80%);
+  box-shadow: inset 0 -2px 3px rgba(23, 32, 48, 0.18), 0 1px 0 var(--case-hi);
+  transition: color var(--t-fast), filter var(--t-fast);
+}
+.win-btn svg { width: 9px; height: 9px; }
+.win-controls:hover .win-btn { color: var(--case-ink); }
+.win-btn:hover { filter: brightness(0.96); }
+.win-btn.close { border-color: var(--crimson-lo); background: radial-gradient(circle at 50% 28%, var(--crimson-hi), var(--crimson) 55%, var(--crimson-lo) 90%); }
+.win-controls:hover .win-btn.close { color: #fff; }
+.win-btn:focus-visible { outline-offset: 2px; border-radius: 50%; color: var(--case-ink); }
+html[data-web] .web-exit { height: auto; }
+html[data-web] .web-exit .btn { color: var(--case-ink); }
+
+/* ---- the display: the dark screen set into the casing ---- */
+.body {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden; isolation: isolate; border-radius: var(--radius-lg);
+  background: var(--void);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), 0 0 0 1px color-mix(in srgb, var(--case-edge) 70%, transparent), 0 1px 0 1px var(--case-hi), 0 -1px 2px rgba(23, 32, 48, 0.15);
+}
+/* the screen's bezel shadow and a faint glare across the glass, above everything on it */
+.body::after {
+  content: ""; position: absolute; inset: 0; z-index: 30; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.75), inset 0 0 1px 1px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(162deg, rgba(255, 255, 255, 0.045), transparent 26%);
+}
+
+/* the environment (src/ui/environment.ts) fills the display behind the pages */
+.env { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.env-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.env-probe { position: absolute; width: 0; height: 0; overflow: hidden; color: var(--accent); }
+.env-probe.amber { color: var(--accent-hi); }
+/* static rendition for machines without WebGL2: the light ribbons in CSS */
+.env-fallback {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(168deg, transparent 62%, color-mix(in srgb, var(--accent) 28%, transparent) 66%, transparent 70%),
+    linear-gradient(172deg, transparent 70%, color-mix(in srgb, var(--accent-hi) 22%, transparent) 72%, transparent 75%),
+    linear-gradient(180deg, var(--surface-1), var(--void));
+}
+
+/* ---- pages: each stays mounted so filters and scroll position survive navigation ---- */
+.main { position: relative; z-index: 1; min-width: 0; height: 100%; }
+.main:focus { outline: none; }
+.page-host { position: absolute; inset: 0; overflow: hidden auto; visibility: hidden; opacity: 0; pointer-events: none; }
+.page-host[data-active="true"] { visibility: visible; opacity: 1; pointer-events: auto; }
+/* a page that isn't showing is skipped entirely: not laid out (a resize or full screen only lays out the page you see),
+   not painted, and its spinners and shimmer don't run. Its state and scroll position are kept for when it's shown. */
+.page-host:not([data-active="true"]):not([data-leaving="true"]) { content-visibility: hidden; }
+/* ---- workspace transitions (transform and opacity only, so they run on the compositor) ----
+   The incoming workspace slides in from the direction of travel (News → CVE Lookup → Settings is left to right) as
+   the outgoing one drifts the other way and fades; the gel pill in the deck slides with it. Pages stay mounted, so
+   scroll position and state survive; rapid switching simply retargets. */
+.main[data-dir="fwd"] { --ws-in: 30px; --ws-out: -18px; }
+.main[data-dir="back"] { --ws-in: -30px; --ws-out: 18px; }
+.page-host[data-active="true"] > .page { animation: ws-in var(--dur-slow) var(--ease-emphasized) var(--dur-instant) both; /* starts as the old page clears, so the two never sit on top of each other */ }
+.page-host[data-leaving="true"] { visibility: visible; opacity: 1; pointer-events: none; z-index: 0; }
+.page-host[data-leaving="true"] > .page { animation: ws-out var(--dur-fast) var(--ease-exit) both; }
+.page-host[data-active="true"] { z-index: 1; }
+@keyframes ws-in { from { opacity: 0; transform: translate3d(var(--ws-in, 30px), 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes ws-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(var(--ws-out, -18px), 0, 0); } }
+/* a soft glare crosses the screen as the workspace changes */
+.ws-sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 220px; z-index: 5; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-hi) 7%, transparent) 45%, color-mix(in srgb, #ffffff 9%, transparent) 50%, color-mix(in srgb, var(--accent-hi) 7%, transparent) 55%, transparent);
+  animation: ws-sweep var(--dur-slow) var(--ease-standard) both; will-change: transform, opacity; }
+.main[data-dir="back"] .ws-sweep { animation-name: ws-sweep-back; }
+@keyframes ws-sweep { 0% { opacity: 0; transform: translate3d(-220px, 0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate3d(calc(100vw - 120px), 0, 0); } }
+@keyframes ws-sweep-back { 0% { opacity: 0; transform: translate3d(calc(100vw - 120px), 0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate3d(-220px, 0, 0); } }
+.page { position: relative; padding: 24px 28px 48px; max-width: 1340px; margin-inline: auto; }
+
+/* workspace header: the title in Michroma and a line of context (a short version replaces a long one on phones) */
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.page-head h1 { font-size: 27px; letter-spacing: 0.12em; background: var(--chrome-text); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.7)) drop-shadow(0 0 16px color-mix(in srgb, var(--accent) 25%, transparent)); }
+.page-head .sub { margin-top: 8px; color: var(--text-dim); max-width: 75ch; }
+.page-head .sub-short { display: none; }
+
+.boot-error { max-width: 560px; margin: 12vh auto; display: grid; gap: 12px; justify-items: start; }
+
+/* ---- the status strip: printed on the casing, words only when there is something to say ---- */
+.statusbar { position: relative; display: flex; align-items: center; gap: 12px; padding: 0 12px; font-family: var(--font-cond); font-size: 11.5px; font-weight: 500; color: var(--case-ink-dim); white-space: nowrap; overflow: hidden;
+  /* the semantic colours at full strength, to read on the dark casing */
+  --warn-text: var(--warn); --danger-text: var(--danger); }
+.sb-msg { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sb-msg.link { color: var(--warn-text); }
+.sb-msg[data-tone="error"] { color: var(--danger-text); }
+.sb-progress { display: inline-block; width: 140px; margin-left: 6px; }
+.sb-readonly { margin-left: auto; padding: 1px 10px; border-radius: 999px; border: 1px solid var(--case-groove); color: var(--case-ink-dim); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; }
+
+.skip-link { position: fixed; left: 12px; top: -60px; z-index: 600; padding: 8px 14px; border-radius: var(--radius); background: var(--surface-3); color: var(--chrome-hi); border: 1px solid var(--accent-hi); }
+.skip-link:focus { top: 10px; }
+.wordmark-stack { display: block; }
+
+/* the full mark: the iris, the upper lid, the lower lid, each its own layer (--gx/--gy: the iris's centre) */
+.mark-full { position: relative; display: inline-block; flex: none; }
+.mark-layer { position: absolute; inset: 0; display: block; transform-origin: var(--gx, 50%) var(--gy, 50%); }
+.mark-layer > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* ==========================================================================
+   Startup and shutdown (src/components/Lifecycle.tsx), inside the display. Transform and opacity only.
+   One length (--boot-ms) times the whole opening, so the first launch's full introduction and the condensed repeat
+   launch are the same sequence at two speeds.
+   ========================================================================== */
+.boot, .shutdown { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; overflow: hidden; }
+.boot { pointer-events: auto; background: var(--void); animation: boot-veil var(--boot-ms) linear both; }
+/* the display powers on: a bright line crosses the screen, then opens into it */
+.boot-line { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--accent-hi) 18%, #ffffff 50%, var(--accent-hi) 82%, transparent);
+  box-shadow: 0 0 18px var(--accent), 0 0 4px #ffffff; transform: scaleX(0); animation: boot-line var(--boot-ms) var(--ease-standard) both; will-change: transform, opacity; }
+.boot-stage { position: relative; display: grid; justify-items: center; gap: 22px; }
+.boot-glow, .shutdown-glow { position: absolute; left: 50%; top: 70px; width: 340px; height: 200px; margin-left: -170px; margin-top: -100px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), color-mix(in srgb, var(--accent) 10%, transparent) 55%, transparent); }
+.boot-glow { animation: boot-glow var(--boot-ms) var(--ease-standard) both; }
+.boot-emblem { position: relative; width: 190px; height: 97px; animation: boot-emblem var(--boot-ms) var(--ease-emphasized) both; will-change: transform, opacity; }
+.boot-emblem .mark { display: block; }
+/* the steel lids draw out along a line and open; the iris rises into the opening */
+.boot-emblem .mark-iris { animation: boot-iris var(--boot-ms) var(--ease-emphasized) both; will-change: transform, opacity; }
+.boot-emblem .mark-lid-up, .boot-emblem .mark-lid-low { animation: boot-lid var(--boot-ms) var(--ease-emphasized) both; will-change: transform, opacity; }
+/* a band of light glints across the glass (a round clip over the iris; positioned from the mark's geometry) */
+.boot-scan-clip { position: absolute; overflow: hidden; border-radius: 50%; }
+.boot-scan { position: absolute; top: 0; bottom: 0; left: 0; width: 34%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.9), transparent); mix-blend-mode: screen; transform: translate3d(-120%, 0, 0); animation: boot-scan var(--boot-ms) var(--ease-standard) both; }
+/* the tip of the lower lid's whip flares as the eye opens */
+.boot-flare { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, #ffffff, color-mix(in srgb, var(--accent-hi) 70%, transparent) 30%, transparent); animation: boot-flare var(--boot-ms) var(--ease-standard) both; will-change: transform, opacity; }
+.boot-words { display: grid; justify-items: center; animation: boot-words var(--boot-ms) var(--ease-emphasized) both; }
+.boot-words .wordmark { display: flex; font-size: 44px; letter-spacing: 0.22em; padding-left: 0.22em; line-height: 1; }
+.boot-letter { display: inline-block; opacity: 0; animation: boot-letter calc(var(--boot-ms) * 0.13) var(--ease-emphasized) both; animation-delay: calc(var(--boot-ms) * 0.42 + var(--i) * var(--stagger)); }
+@keyframes boot-veil { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes boot-line { 0%, 3% { opacity: 0; transform: scale(0, 1); } 6% { opacity: 1; transform: scale(0.03, 1); } 14% { opacity: 1; transform: scale(1, 1); } 21% { opacity: 0.4; transform: scale(1, 140); } 26%, 100% { opacity: 0; transform: scale(1, 220); } }
+@keyframes boot-glow { 0%, 22% { opacity: 0; transform: scale(0.5); } 40% { opacity: 1; transform: scale(1); } 78% { opacity: 0.7; } 90%, 100% { opacity: 0; transform: scale(1.1); } }
+@keyframes boot-emblem { 0%, 22% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.86); } 33% { opacity: 1; transform: none; } 78% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.94); } }
+@keyframes boot-lid { 0%, 22% { opacity: 0; transform: scale(0.3, 0.04); } 28% { opacity: 1; transform: scale(1, 0.04); } 40%, 100% { opacity: 1; transform: none; } }
+@keyframes boot-iris { 0%, 31% { opacity: 0; transform: scale(0.7); } 42% { opacity: 1; transform: scale(1.04); } 48%, 100% { opacity: 1; transform: none; } }
+@keyframes boot-scan { 0%, 36% { transform: translate3d(-120%, 0, 0) skewX(-18deg); } 54%, 100% { transform: translate3d(320%, 0, 0) skewX(-18deg); } }
+@keyframes boot-flare { 0%, 46% { opacity: 0; transform: scale(0.3); } 51% { opacity: 1; transform: scale(1.15); } 62%, 100% { opacity: 0.35; transform: scale(0.7); } }
+@keyframes boot-letter { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes boot-words { 0%, 78% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translate3d(0, -14px, 0); } }
+.boot-skip { animation: boot-out 180ms var(--ease-exit) both; pointer-events: none; } /* a veil on its way out never blocks the interface */
+.boot-skip * { animation-play-state: paused; }
+@keyframes boot-out { from { opacity: 1; } to { opacity: 0; } }
+/* the casing appears first; the deck's controls, the workspace and the status strip rise in as the veil lifts */
+.chassis-inner[data-boot] > .titlebar > :not(.brand) { animation: boot-rise-top var(--dur-slow) var(--ease-emphasized) calc(var(--boot-ms) * 0.8) both; }
+.chassis-inner[data-boot] .main { animation: boot-rise calc(var(--dur-slow) * 1.4) var(--ease-emphasized) calc(var(--boot-ms) * 0.82) both; }
+.chassis-inner[data-boot] > .statusbar > * { animation: boot-rise-bottom var(--dur-slow) var(--ease-emphasized) calc(var(--boot-ms) * 0.86) both; }
+@keyframes boot-rise-top { from { opacity: 0; transform: translate3d(0, -8px, 0); } }
+@keyframes boot-rise { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.985); } }
+@keyframes boot-rise-bottom { from { opacity: 0; transform: translate3d(0, 6px, 0); } }
+
+/* closing: the workspace dims, the eye returns and closes, then the display switches off like an old screen —
+   it squashes to a bright line, the line shrinks to a point, the point fades — and the casing fades last */
+.chassis-inner[data-closing] > .titlebar > *, .chassis-inner[data-closing] > .statusbar > * { animation: exit-fade 260ms var(--ease-exit) both; }
+.chassis-inner[data-closing] .main { animation: exit-body 260ms var(--ease-exit) both; }
+.chassis-inner[data-closing] > .body { transform-origin: 50% 50%; animation: crt-off 1000ms both; will-change: transform, opacity; }
+@keyframes exit-fade { to { opacity: 0; } }
+@keyframes exit-body { to { opacity: 0; transform: scale(0.98); } }
+@keyframes crt-off { 0%, 52% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); } 66% { transform: scale(1, 0.008); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); } 82% { opacity: 1; transform: scale(0.012, 0.008); } 92% { opacity: 1; transform: scale(0.004, 0.008); } 100% { opacity: 0; transform: scale(0.002, 0.008); } }
+.shutdown { pointer-events: none; animation: exit-veil 1000ms var(--ease-standard) both; background: var(--void); }
+.shutdown-stage { position: relative; display: grid; justify-items: center; }
+.shutdown-emblem { position: relative; width: 170px; height: 87px; animation: exit-emblem 1000ms var(--ease-emphasized) both; }
+.shutdown-emblem .mark { display: block; }
+.shutdown-emblem .mark-lid-up, .shutdown-emblem .mark-lid-low { animation: exit-lid 1000ms var(--ease-exit) both; will-change: transform, opacity; }
+.shutdown-emblem .mark-iris { animation: exit-iris 1000ms var(--ease-exit) both; will-change: transform, opacity; }
+.shutdown-glow { top: 63px; animation: exit-glow 1000ms var(--ease-standard) both; }
+.shutdown-flash { position: absolute; inset: 0; background: radial-gradient(ellipse at center, #ffffff, var(--accent-hi) 40%, color-mix(in srgb, var(--accent) 40%, transparent) 75%); opacity: 0; animation: exit-flash 1000ms both; }
+@keyframes exit-veil { 0% { opacity: 0; } 24%, 100% { opacity: 1; } }
+@keyframes exit-emblem { 0%, 18% { opacity: 0; transform: scale(0.92); } 30%, 100% { opacity: 1; transform: none; } }
+@keyframes exit-lid { 0%, 30% { opacity: 1; transform: none; } 44% { opacity: 1; transform: scale(1, 0.04); } 52%, 100% { opacity: 0; transform: scale(0.3, 0.04); } }
+@keyframes exit-iris { 0%, 28% { opacity: 1; transform: none; } 42%, 100% { opacity: 0; transform: scale(1, 0.08); } }
+@keyframes exit-glow { 0%, 22% { opacity: 0; transform: scale(0.6); } 36% { opacity: 1; transform: scale(1); } 52%, 100% { opacity: 0.8; } }
+@keyframes exit-flash { 0%, 50% { opacity: 0; } 62% { opacity: 0.85; } 74%, 100% { opacity: 1; } }
