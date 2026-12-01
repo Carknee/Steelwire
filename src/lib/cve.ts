@@ -125,6 +125,18 @@ export function day(iso: string | null | undefined): string {
 }
 
 /** The strongest CVSS score, preferring NVD's own ("Primary") within the newest version. */
+/**
+ * Who scored a CVSS entry, in words. NVD names its own scores "Primary"; other scorers are identified by an email
+ * address (shown as its domain, e.g. github.com) or, for many CVE Numbering Authorities, an opaque id (shown as CNA).
+ */
+export function scoredBy(m: Cvss): string {
+  if (m.kind === "Primary" || m.source === "nvd@nist.gov") return "NVD";
+  const s = m.source?.trim();
+  if (!s) return m.kind ?? "—";
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) return "CNA";
+  return s.includes("@") ? s.slice(s.lastIndexOf("@") + 1) : s;
+}
+
 export function headlineCvss(metrics: Cvss[]): Cvss | null {
   if (!metrics.length) return null;
   const newest = metrics[0].version;

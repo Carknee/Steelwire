@@ -8,6 +8,7 @@ pub mod intel;
 pub mod net;
 pub mod news;
 pub mod ollama;
+pub mod screen;
 pub mod search;
 pub mod secrets;
 pub mod service;
@@ -114,7 +115,16 @@ pub fn run() {
 
             // the desktop window (skipped with --web, where the browser is the only interface)
             if !cli.web {
-                tauri::WebviewWindowBuilder::from_config(app.handle(), &app.config().app.windows[0])?.build()?;
+                let cfg = &app.config().app.windows[0];
+                let mut window = tauri::WebviewWindowBuilder::from_config(app.handle(), cfg)?;
+                // opens on the primary screen, sized to fit it (screen.rs)
+                if let Ok(Some(m)) = app.primary_monitor() {
+                    let (scale, work) = (m.scale_factor(), m.work_area().size);
+                    let min = (cfg.min_width.unwrap_or(cfg.width), cfg.min_height.unwrap_or(cfg.height));
+                    let fit = screen::fit((cfg.width, cfg.height), min, (f64::from(work.width) / scale, f64::from(work.height) / scale));
+                    window = window.inner_size(fit.size.0, fit.size.1).min_inner_size(fit.min.0, fit.min.1);
+                }
+                window.build()?;
             }
 
             // the local web interface: on when the user turned it on in Settings, or always with --web

@@ -4,7 +4,7 @@
 import type { ReactNode } from "react";
 import { api } from "../api";
 import { fullDate, timeAgo } from "../lib/format";
-import { SEV_TONE, day, headlineCvss, pct, sevWord, versionRange, type CveProfile, type Fact, type KevDetails, type NvdDetails } from "../lib/cve";
+import { SEV_TONE, day, headlineCvss, pct, scoredBy, sevWord, versionRange, type CveProfile, type Fact, type KevDetails, type NvdDetails } from "../lib/cve";
 import type { Observation } from "../types";
 import { Icon, type IconName } from "../ui/icons";
 
@@ -137,11 +137,11 @@ export function WhatItIs({ nvd, failed = false }: { nvd?: Fact<NvdDetails>; fail
             <details className="sub-details">
               <summary>All CVSS Scores ({n.metrics.length})</summary>
               <div className="table-scroll">
-                <table className="tbl compact">
+                <table className="tbl compact cvss-tbl">
                   <thead><tr><th>Version</th><th>Score</th><th>Scored By</th><th>Vector</th></tr></thead>
                   <tbody>
                     {n.metrics.map((m, i) => (
-                      <tr key={i}><td>v{m.version}</td><td>{m.score.toFixed(1)} {sevWord(m.severity)}</td><td className="small">{m.kind === "Primary" ? "NVD" : m.source ?? m.kind ?? "—"}</td><td className="mono small selectable">{m.vector}</td></tr>
+                      <tr key={i}><td>v{m.version}</td><td>{m.score.toFixed(1)} {sevWord(m.severity)}</td><td className="small" title={m.source ?? undefined}>{scoredBy(m)}</td><td className="mono small selectable cvss-vector">{m.vector}</td></tr>
                     ))}
                   </tbody>
                 </table>

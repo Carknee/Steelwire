@@ -18,7 +18,7 @@ export function writeJson(key: string, value: unknown) {
 }
 
 const BRIEFING_KEY = "steelwire.briefingOpen";
-/** A phone-width window: the web interface on a phone (the desktop window is never narrower than 1100 px). */
+/** A phone-width window: the web interface on a phone (the desktop window is narrower than 1100 px only on a small screen). */
 const isPhone = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 900px)").matches;
 /**
  * Whether the News briefing card is expanded. Until you choose, it starts open on a computer and collapsed to its title

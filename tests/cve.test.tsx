@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { buildProfile, day, headlineCvss, pct, productLine, readCveInput, versionRange, type KevDetails, type NvdDetails } from "../src/lib/cve";
+import { buildProfile, day, headlineCvss, pct, productLine, readCveInput, scoredBy, versionRange, type KevDetails, type NvdDetails } from "../src/lib/cve";
 import { CveSummary, WhatItIs, WhatToDo } from "../src/components/cve";
 import { historyChip, rowsFromLog, rowsFromRun } from "../src/pages/CveLookup";
 import type { EntityDetail, Observation } from "../src/types";
@@ -61,6 +61,17 @@ describe("building a profile from stored records", () => {
     const win = { vendor: "microsoft", product: "windows_11", version: null, from_including: null, from_excluding: null, to_including: null, to_excluding: null };
     expect(productLine({ nvd: fact(nvd({ affected: [win] }), "nvd") })).toBe("Microsoft Windows 11");
     expect(productLine({})).toBeNull();
+  });
+});
+
+describe("who scored a CVSS entry", () => {
+  it("names NVD, an email's domain, or CNA for an opaque id, never the raw id", () => {
+    const m = (kind: string | null, source: string | null) => ({ version: "3.1", score: 9.8, severity: "CRITICAL", vector: "V", kind, source });
+    expect(scoredBy(m("Primary", "nvd@nist.gov"))).toBe("NVD");
+    expect(scoredBy(m("Secondary", "security-advisories@github.com"))).toBe("github.com");
+    expect(scoredBy(m("Secondary", "134c704f-9b21-4f2e-91b3-4a467353bcc0"))).toBe("CNA");
+    expect(scoredBy(m("Secondary", null))).toBe("Secondary");
+    expect(scoredBy(m(null, null))).toBe("—");
   });
 });
 

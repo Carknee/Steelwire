@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Narrow windows and phones. The desktop window can't be narrower than 1100 px, so the phone layout serves the web
-   interface on a phone or small tablet: the deck stacks into rows, the rails become chips, one column. Loaded last.
+   Narrow windows and phones. The desktop window is at least 1100 px wide unless the screen is smaller, so the phone layout
+   serves the web interface on a phone or small tablet: the deck stacks into rows, the rails become chips, one column. Loaded last.
    ========================================================================== */
 
 @media (max-width: 1240px) {

@@ -155,6 +155,10 @@ table.tbl { width: 100%; border-collapse: collapse; }
 .tbl tbody tr:hover { background: linear-gradient(90deg, var(--accent-wash), transparent 80%); }
 .table-scroll { max-width: 100%; overflow-x: auto; }
 .table-scroll .tbl { min-width: 760px; }
+/* All CVSS Scores: the vector (CVSS 4.0's runs past 90 characters) wraps inside its column, so the table always fits its panel */
+.table-scroll .tbl.cvss-tbl { min-width: 0; }
+.cvss-tbl th, .cvss-tbl td { white-space: nowrap; }
+.cvss-tbl td.cvss-vector { width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .card > .table-scroll, .card > .tbl { margin: 8px 12px; width: calc(100% - 24px); }
 /* a row's controls on their own full-width line beneath it, so they never sit in a squeezed (or clipped) last column */
 .tbl tr.has-actions td { border-bottom: 0; padding-bottom: 6px; }
